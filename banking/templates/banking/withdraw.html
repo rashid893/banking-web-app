@@ -1,0 +1,52 @@
+{% extends "banking/layout.html" %}
+{% block title %}Withdraw — NexusBank{% endblock %}
+{% block page_title %}Withdraw Funds{% endblock %}
+{% block nav_withdraw %}active{% endblock %}
+
+{% block content %}
+<div class="form-page">
+  <div class="form-card">
+    <div class="form-card-header">
+      <div class="form-card-icon red">⬆️</div>
+      <div class="form-card-title">Withdraw Money</div>
+      <div class="form-card-subtitle">Securely withdraw funds from your account</div>
+    </div>
+
+    <div class="balance-indicator">
+      <span class="label">Available Balance</span>
+      <span class="value">${{ account.balance|floatformat:2 }}</span>
+    </div>
+
+    <form method="post" novalidate>
+      {% csrf_token %}
+      <div class="form-group">
+        <label class="form-label">Amount (USD)</label>
+        <input type="number" name="amount" class="form-control" placeholder="0.00" step="0.01" min="0.01" max="{{ account.balance }}" value="{{ form.amount.value|default:'' }}" style="font-size:1.5rem;font-family:var(--font-display);font-weight:700;" autofocus>
+        {% if form.amount.errors %}<div class="form-error">{{ form.amount.errors.0 }}</div>{% endif %}
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Description (Optional)</label>
+        <input type="text" name="description" class="form-control" placeholder="e.g. Rent, groceries…" value="{{ form.description.value|default:'' }}">
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Transaction PIN 🔒</label>
+        <input type="password" name="pin" class="form-control" placeholder="Enter your 4–6 digit PIN" inputmode="numeric" maxlength="6" autocomplete="off">
+        <div class="form-help">Your PIN is required to authorize withdrawals</div>
+        {% if form.pin.errors %}<div class="form-error">{{ form.pin.errors.0 }}</div>{% endif %}
+      </div>
+
+      {% if form.non_field_errors %}<div class="form-error" style="margin-bottom:1rem;">{{ form.non_field_errors.0 }}</div>{% endif %}
+
+      <button type="submit" class="btn btn-primary btn-lg" style="background:linear-gradient(135deg,#ef4444,#dc2626);">
+        ⬆️ Withdraw Funds
+      </button>
+    </form>
+
+    <div style="margin-top:1.25rem;text-align:center;">
+      <a href="{% url 'dashboard' %}" style="color:var(--text-muted);font-size:0.85rem;text-decoration:none;">← Back to Dashboard</a>
+    </div>
+  </div>
+</div>
+{% endblock %}

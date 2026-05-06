@@ -1,0 +1,113 @@
+{% extends "banking/layout.html" %}
+{% block title %}Profile — NexusBank{% endblock %}
+{% block page_title %}Profile & Settings{% endblock %}
+{% block nav_profile %}active{% endblock %}
+
+{% block content %}
+<div style="max-width:620px;">
+  <!-- Profile Header -->
+  <div class="profile-header">
+    <div class="profile-avatar-large">{{ request.user.get_initials }}</div>
+    <div>
+      <div style="font-family:var(--font-display);font-size:1.4rem;font-weight:700;">{{ request.user.get_full_name|default:request.user.username }}</div>
+      <div style="color:var(--text-secondary);font-size:0.875rem;">@{{ request.user.username }}</div>
+      <div style="color:var(--text-muted);font-size:0.8rem;margin-top:0.25rem;">Member since {{ request.user.date_joined|date:"F Y" }}</div>
+    </div>
+  </div>
+
+  <!-- Profile Form -->
+  <div class="card" style="margin-bottom:1.5rem;">
+    <div class="card-header">
+      <span class="card-title">Personal Information</span>
+    </div>
+    <div class="card-body">
+      <form method="post" novalidate>
+        {% csrf_token %}
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">First Name</label>
+            <input type="text" name="first_name" class="form-control" value="{{ request.user.first_name }}" placeholder="First name">
+            {% if form.first_name.errors %}<div class="form-error">{{ form.first_name.errors.0 }}</div>{% endif %}
+          </div>
+          <div class="form-group">
+            <label class="form-label">Last Name</label>
+            <input type="text" name="last_name" class="form-control" value="{{ request.user.last_name }}" placeholder="Last name">
+            {% if form.last_name.errors %}<div class="form-error">{{ form.last_name.errors.0 }}</div>{% endif %}
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Email</label>
+          <input type="email" name="email" class="form-control" value="{{ request.user.email }}" placeholder="Email address">
+          {% if form.email.errors %}<div class="form-error">{{ form.email.errors.0 }}</div>{% endif %}
+        </div>
+        <div class="form-group">
+          <label class="form-label">Phone</label>
+          <input type="text" name="phone" class="form-control" value="{{ request.user.phone }}" placeholder="+1 234 567 8900">
+        </div>
+        <button type="submit" name="update_profile" class="btn btn-primary" style="width:auto;">
+          Save Changes
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- PIN Change -->
+  <div class="card" style="margin-bottom:1.5rem;">
+    <div class="card-header">
+      <span class="card-title">🔒 Transaction PIN</span>
+    </div>
+    <div class="card-body">
+      <p style="color:var(--text-secondary);font-size:0.875rem;margin-bottom:1.25rem;">
+        Your transaction PIN is used to authorize withdrawals and transfers. Keep it private.
+      </p>
+      <form method="post" novalidate>
+        {% csrf_token %}
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">New PIN</label>
+            <input type="password" name="pin" class="form-control" placeholder="4–6 digits" inputmode="numeric" maxlength="6" autocomplete="off">
+            {% if pin_form.pin.errors %}<div class="form-error">{{ pin_form.pin.errors.0 }}</div>{% endif %}
+          </div>
+          <div class="form-group">
+            <label class="form-label">Confirm PIN</label>
+            <input type="password" name="pin_confirm" class="form-control" placeholder="Repeat PIN" inputmode="numeric" maxlength="6" autocomplete="off">
+            {% if pin_form.pin_confirm.errors %}<div class="form-error">{{ pin_form.pin_confirm.errors.0 }}</div>{% endif %}
+          </div>
+        </div>
+        {% if pin_form.non_field_errors %}<div class="form-error" style="margin-bottom:1rem;">{{ pin_form.non_field_errors.0 }}</div>{% endif %}
+        <button type="submit" name="update_pin" class="btn btn-secondary" style="width:auto;">
+          Update PIN
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Account Info -->
+  <div class="card">
+    <div class="card-header">
+      <span class="card-title">Account Information</span>
+    </div>
+    <div class="card-body">
+      <div style="display:grid;gap:1rem;">
+        <div style="display:flex;justify-content:space-between;">
+          <span style="color:var(--text-muted);font-size:0.875rem;">Username</span>
+          <span style="font-weight:500;">{{ request.user.username }}</span>
+        </div>
+        <div style="display:flex;justify-content:space-between;">
+          <span style="color:var(--text-muted);font-size:0.875rem;">Transaction PIN</span>
+          <span class="status-badge {% if request.user.has_pin %}status-completed{% else %}status-pending{% endif %}">
+            {% if request.user.has_pin %}✓ Set{% else %}Not Set{% endif %}
+          </span>
+        </div>
+        <div style="display:flex;justify-content:space-between;">
+          <span style="color:var(--text-muted);font-size:0.875rem;">Theme</span>
+          <button class="btn btn-secondary btn-sm" id="themeToggle">Toggle Theme</button>
+        </div>
+      </div>
+    </div>
+    <div class="card-footer">
+      <a href="{% url 'logout' %}" class="btn btn-danger btn-sm">🚪 Sign Out</a>
+    </div>
+  </div>
+</div>
+{% endblock %}

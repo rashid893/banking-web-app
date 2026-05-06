@@ -1,0 +1,97 @@
+{% extends "banking/layout.html" %}
+{% block title %}Transactions — NexusBank{% endblock %}
+{% block page_title %}Transaction History{% endblock %}
+{% block nav_transactions %}active{% endblock %}
+
+{% block content %}
+<!-- Filters -->
+<div class="card" style="margin-bottom:1.5rem;">
+  <div class="card-body" style="padding:1.25rem;">
+    <form method="get" class="filter-bar">
+      <div class="form-group">
+        <label class="form-label">Transaction Type</label>
+        <select name="type" class="form-control">
+          <option value="">All Types</option>
+          <option value="deposit" {% if txn_type == 'deposit' %}selected{% endif %}>⬇️ Deposit</option>
+          <option value="withdraw" {% if txn_type == 'withdraw' %}selected{% endif %}>⬆️ Withdrawal</option>
+          <option value="transfer_in" {% if txn_type == 'transfer_in' %}selected{% endif %}>↙️ Transfer In</option>
+          <option value="transfer_out" {% if txn_type == 'transfer_out' %}selected{% endif %}>↗️ Transfer Out</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">From Date</label>
+        <input type="date" name="from" class="form-control" value="{{ date_from }}">
+      </div>
+      <div class="form-group">
+        <label class="form-label">To Date</label>
+        <input type="date" name="to" class="form-control" value="{{ date_to }}">
+      </div>
+      <div style="display:flex;gap:0.5rem;align-items:flex-end;padding-bottom:0;">
+        <button type="submit" class="btn btn-primary" style="width:auto;">Filter</button>
+        <a href="{% url 'transactions' %}" class="btn btn-secondary">Reset</a>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Table -->
+<div class="card">
+  <div class="card-header">
+    <span class="card-title">
+      Transactions
+      {% if transactions %}<span style="color:var(--text-muted);font-weight:400;font-size:0.82rem;margin-left:0.5rem;">({{ transactions|length }} records)</span>{% endif %}
+    </span>
+  </div>
+  <div class="card-body" style="padding:0;overflow-x:auto;">
+    {% if transactions %}
+    <table class="txn-table">
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Reference</th>
+          <th>Description</th>
+          <th>Amount</th>
+          <th>Balance After</th>
+          <th>Status</th>
+          <th>Date</th>
+          <th>Receipt</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for txn in transactions %}
+        <tr>
+          <td>
+            <span class="txn-type-badge badge-{{ txn.transaction_type }}">
+              {% if txn.transaction_type == 'deposit' %}⬇️ Deposit
+              {% elif txn.transaction_type == 'withdraw' %}⬆️ Withdrawal
+              {% elif txn.transaction_type == 'transfer_in' %}↙️ Transfer In
+              {% else %}↗️ Transfer Out{% endif %}
+            </span>
+          </td>
+          <td style="font-family:monospace;font-size:0.75rem;color:var(--text-muted);">{{ txn.reference_id|slice:":12" }}…</td>
+          <td style="color:var(--text-secondary);max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">{{ txn.description|default:"—" }}</td>
+          <td>
+            {% if txn.is_credit %}
+            <span class="amount-credit">+${{ txn.amount|floatformat:2 }}</span>
+            {% else %}
+            <span class="amount-debit">-${{ txn.amount|floatformat:2 }}</span>
+            {% endif %}
+          </td>
+          <td style="color:var(--text-secondary);">${{ txn.balance_after|floatformat:2 }}</td>
+          <td><span class="status-badge status-{{ txn.status }}">{{ txn.get_status_display }}</span></td>
+          <td style="color:var(--text-muted);font-size:0.8rem;white-space:nowrap;">{{ txn.timestamp|date:"M d, Y H:i" }}</td>
+          <td><a href="{% url 'receipt' txn.reference_id %}" class="btn btn-secondary btn-sm" title="Download PDF Receipt">📥</a></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <div class="empty-state">
+      <div class="empty-icon">📋</div>
+      <h3>No transactions found</h3>
+      <p>{% if txn_type or date_from or date_to %}Try adjusting your filters{% else %}Make your first deposit to get started{% endif %}</p>
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,99 @@
+{% extends "banking/base.html" %}
+{% load static %}
+
+{% block title %}Register — NexusBank{% endblock %}
+
+{% block body %}
+<div class="auth-page">
+  <div class="auth-card" style="max-width:520px;">
+    <div class="auth-logo">
+      <div class="logo-icon">🏦</div>
+      <span class="logo-text">NexusBank</span>
+    </div>
+
+    <h1 class="auth-title">Open an account</h1>
+    <p class="auth-subtitle">Join NexusBank — it takes less than 2 minutes</p>
+
+    <form method="post" novalidate>
+      {% csrf_token %}
+
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">First Name</label>
+          <input type="text" name="first_name" class="form-control" placeholder="First name" value="{{ form.first_name.value|default:'' }}">
+          {% if form.first_name.errors %}<div class="form-error">{{ form.first_name.errors.0 }}</div>{% endif %}
+        </div>
+        <div class="form-group">
+          <label class="form-label">Last Name</label>
+          <input type="text" name="last_name" class="form-control" placeholder="Last name" value="{{ form.last_name.value|default:'' }}">
+          {% if form.last_name.errors %}<div class="form-error">{{ form.last_name.errors.0 }}</div>{% endif %}
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Username</label>
+        <input type="text" name="username" class="form-control" placeholder="Choose a username" value="{{ form.username.value|default:'' }}" autocomplete="username">
+        {% if form.username.errors %}<div class="form-error">{{ form.username.errors.0 }}</div>{% endif %}
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Email</label>
+        <input type="email" name="email" class="form-control" placeholder="your@email.com" value="{{ form.email.value|default:'' }}">
+        {% if form.email.errors %}<div class="form-error">{{ form.email.errors.0 }}</div>{% endif %}
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Phone (optional)</label>
+        <input type="text" name="phone" class="form-control" placeholder="+1 234 567 8900" value="{{ form.phone.value|default:'' }}">
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Account Type</label>
+        <select name="account_type" class="form-control">
+          <option value="savings" {% if form.account_type.value == 'savings' %}selected{% endif %}>💰 Savings Account</option>
+          <option value="current" {% if form.account_type.value == 'current' %}selected{% endif %}>💳 Current Account</option>
+        </select>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Password</label>
+          <input type="password" name="password1" class="form-control" placeholder="Min 8 characters" autocomplete="new-password">
+          {% if form.password1.errors %}<div class="form-error">{{ form.password1.errors.0 }}</div>{% endif %}
+        </div>
+        <div class="form-group">
+          <label class="form-label">Confirm Password</label>
+          <input type="password" name="password2" class="form-control" placeholder="Repeat password" autocomplete="new-password">
+          {% if form.password2.errors %}<div class="form-error">{{ form.password2.errors.0 }}</div>{% endif %}
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Transaction PIN</label>
+          <input type="password" name="pin" class="form-control" placeholder="4–6 digits" inputmode="numeric" maxlength="6">
+          <div class="form-help">Used to authorize transactions</div>
+          {% if form.pin.errors %}<div class="form-error">{{ form.pin.errors.0 }}</div>{% endif %}
+        </div>
+        <div class="form-group">
+          <label class="form-label">Confirm PIN</label>
+          <input type="password" name="pin_confirm" class="form-control" placeholder="Repeat PIN" inputmode="numeric" maxlength="6">
+          {% if form.pin_confirm.errors %}<div class="form-error">{{ form.pin_confirm.errors.0 }}</div>{% endif %}
+        </div>
+      </div>
+
+      {% if form.non_field_errors %}
+      <div class="form-error" style="margin-bottom:1rem;">{{ form.non_field_errors.0 }}</div>
+      {% endif %}
+
+      <button type="submit" class="btn btn-primary btn-lg" style="margin-top:0.5rem;">
+        Create Account →
+      </button>
+    </form>
+
+    <div class="auth-link">
+      Already have an account? <a href="{% url 'login' %}">Sign in</a>
+    </div>
+  </div>
+</div>
+{% endblock %}

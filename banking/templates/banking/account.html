@@ -1,0 +1,76 @@
+{% extends "banking/layout.html" %}
+{% block title %}My Account — NexusBank{% endblock %}
+{% block page_title %}My Account{% endblock %}
+{% block nav_account %}active{% endblock %}
+
+{% block content %}
+<div style="max-width:680px;">
+  <!-- Account Hero -->
+  <div class="account-hero">
+    <div style="font-size:0.75rem;font-weight:600;text-transform:uppercase;letter-spacing:0.1em;color:var(--text-muted);">{{ account.get_account_type_display }} Account</div>
+    <div class="account-hero-balance">${{ account.balance|floatformat:2 }}</div>
+    <div style="color:var(--text-secondary);font-size:0.875rem;margin-bottom:0.75rem;">Available Balance</div>
+    <div class="account-number-display">
+      <span class="number">{{ account.formatted_number }}</span>
+      <button class="copy-btn" data-copy="{{ account.account_number }}" title="Copy account number">📋</button>
+    </div>
+  </div>
+
+  <!-- Account Details -->
+  <div class="card" style="margin-bottom:1.5rem;">
+    <div class="card-header">
+      <span class="card-title">Account Details</span>
+      <span class="status-badge status-completed">● Active</span>
+    </div>
+    <div class="card-body">
+      <div style="display:grid;gap:1.25rem;">
+        {% with rows=account %}
+        <div style="display:flex;justify-content:space-between;align-items:center;padding-bottom:1rem;border-bottom:1px solid var(--border);">
+          <div>
+            <div style="font-size:0.75rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.05em;margin-bottom:0.3rem;">Account Number</div>
+            <div style="font-family:monospace;font-size:1rem;letter-spacing:0.08em;">{{ account.formatted_number }}</div>
+          </div>
+          <button class="btn btn-secondary btn-sm" data-copy="{{ account.account_number }}">📋 Copy</button>
+        </div>
+        <div style="display:flex;justify-content:space-between;">
+          <div>
+            <div style="font-size:0.75rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.05em;margin-bottom:0.3rem;">Account Type</div>
+            <div>{{ account.get_account_type_display }}</div>
+          </div>
+          <div style="text-align:right;">
+            <div style="font-size:0.75rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.05em;margin-bottom:0.3rem;">Opened</div>
+            <div>{{ account.created_at|date:"F j, Y" }}</div>
+          </div>
+        </div>
+        <div style="display:flex;justify-content:space-between;">
+          <div>
+            <div style="font-size:0.75rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.05em;margin-bottom:0.3rem;">Account Holder</div>
+            <div>{{ request.user.get_full_name|default:request.user.username }}</div>
+          </div>
+          <div style="text-align:right;">
+            <div style="font-size:0.75rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.05em;margin-bottom:0.3rem;">Status</div>
+            <span class="status-badge status-completed">Active</span>
+          </div>
+        </div>
+        {% endwith %}
+      </div>
+    </div>
+  </div>
+
+  <!-- Quick Actions -->
+  <div class="quick-actions">
+    <a href="{% url 'deposit' %}" class="action-card deposit">
+      <div class="action-icon">⬇️</div>
+      <div class="action-label">Deposit</div>
+    </a>
+    <a href="{% url 'withdraw' %}" class="action-card withdraw">
+      <div class="action-icon">⬆️</div>
+      <div class="action-label">Withdraw</div>
+    </a>
+    <a href="{% url 'transfer' %}" class="action-card transfer">
+      <div class="action-icon">🔄</div>
+      <div class="action-label">Transfer</div>
+    </a>
+  </div>
+</div>
+{% endblock %}

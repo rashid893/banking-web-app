@@ -1,0 +1,132 @@
+{% extends "banking/layout.html" %}
+{% load static %}
+
+{% block title %}Dashboard — NexusBank{% endblock %}
+{% block page_title %}Dashboard{% endblock %}
+{% block nav_dashboard %}active{% endblock %}
+
+{% block content %}
+<!-- Stats Grid -->
+<div class="stats-grid">
+  <div class="stat-card balance">
+    <div class="stat-icon">💰</div>
+    <div class="stat-label">Current Balance</div>
+    <div class="stat-value balance-glow">${{ account.balance|floatformat:2 }}</div>
+    <div style="font-size:0.75rem;color:var(--text-muted);margin-top:0.4rem;">{{ account.get_account_type_display }} Account</div>
+  </div>
+  <div class="stat-card deposits">
+    <div class="stat-icon">⬇️</div>
+    <div class="stat-label">Total Deposited</div>
+    <div class="stat-value">+${{ total_deposits|floatformat:2 }}</div>
+  </div>
+  <div class="stat-card withdrawals">
+    <div class="stat-icon">⬆️</div>
+    <div class="stat-label">Total Withdrawn</div>
+    <div class="stat-value">-${{ total_withdrawals|floatformat:2 }}</div>
+  </div>
+  <div class="stat-card transfers">
+    <div class="stat-icon">🔄</div>
+    <div class="stat-label">Total Transferred</div>
+    <div class="stat-value">${{ total_transfers|floatformat:2 }}</div>
+  </div>
+</div>
+
+<!-- Quick Actions -->
+<div class="quick-actions">
+  <a href="{% url 'deposit' %}" class="action-card deposit">
+    <div class="action-icon">⬇️</div>
+    <div class="action-label">Deposit</div>
+    <div style="font-size:0.75rem;color:var(--text-muted);">Add funds</div>
+  </a>
+  <a href="{% url 'withdraw' %}" class="action-card withdraw">
+    <div class="action-icon">⬆️</div>
+    <div class="action-label">Withdraw</div>
+    <div style="font-size:0.75rem;color:var(--text-muted);">Cash out</div>
+  </a>
+  <a href="{% url 'transfer' %}" class="action-card transfer">
+    <div class="action-icon">🔄</div>
+    <div class="action-label">Transfer</div>
+    <div style="font-size:0.75rem;color:var(--text-muted);">Send money</div>
+  </a>
+</div>
+
+<!-- Charts -->
+<div class="charts-grid">
+  <div class="chart-card">
+    <h3>📊 Monthly Activity</h3>
+    <div class="chart-container" style="height:220px;">
+      <canvas id="monthlyChart"></canvas>
+    </div>
+  </div>
+  <div class="chart-card">
+    <h3>🍩 Transaction Mix</h3>
+    <div class="chart-container" style="height:220px;">
+      <canvas id="doughnutChart"></canvas>
+    </div>
+  </div>
+</div>
+
+<!-- Recent Transactions -->
+<div class="card">
+  <div class="card-header">
+    <span class="card-title">Recent Transactions</span>
+    <a href="{% url 'transactions' %}" class="btn btn-secondary btn-sm">View All →</a>
+  </div>
+  <div class="card-body" style="padding:0;">
+    {% if recent_txns %}
+    <table class="txn-table">
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+          <th>Amount</th>
+          <th>Balance After</th>
+          <th>Date</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for txn in recent_txns %}
+        <tr>
+          <td>
+            <span class="txn-type-badge badge-{{ txn.transaction_type }}">
+              {% if txn.transaction_type == 'deposit' %}⬇️ Deposit
+              {% elif txn.transaction_type == 'withdraw' %}⬆️ Withdrawal
+              {% elif txn.transaction_type == 'transfer_in' %}↙️ Transfer In
+              {% else %}↗️ Transfer Out{% endif %}
+            </span>
+          </td>
+          <td style="color:var(--text-secondary);max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">{{ txn.description|default:"—" }}</td>
+          <td>
+            {% if txn.is_credit %}
+            <span class="amount-credit">+${{ txn.amount|floatformat:2 }}</span>
+            {% else %}
+            <span class="amount-debit">-${{ txn.amount|floatformat:2 }}</span>
+            {% endif %}
+          </td>
+          <td style="color:var(--text-secondary);">${{ txn.balance_after|floatformat:2 }}</td>
+          <td style="color:var(--text-muted);font-size:0.82rem;">{{ txn.timestamp|date:"M d, Y" }}</td>
+          <td><a href="{% url 'receipt' txn.reference_id %}" class="btn btn-secondary btn-sm" title="Download Receipt">📥</a></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <div class="empty-state">
+      <div class="empty-icon">🏦</div>
+      <h3>No transactions yet</h3>
+      <p>Make your first deposit to get started</p>
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script>
+  window.MONTHLY_DATA = {{ monthly_data|safe }};
+  window.TYPE_DATA = {{ type_data|safe }};
+</script>
+<script src="{% static 'js/charts.js' %}"></script>
+{% endblock %}

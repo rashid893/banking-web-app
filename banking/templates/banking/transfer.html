@@ -1,0 +1,64 @@
+{% extends "banking/layout.html" %}
+{% block title %}Transfer — NexusBank{% endblock %}
+{% block page_title %}Transfer Money{% endblock %}
+{% block nav_transfer %}active{% endblock %}
+
+{% block content %}
+<div class="form-page">
+  <div class="form-card">
+    <div class="form-card-header">
+      <div class="form-card-icon blue">🔄</div>
+      <div class="form-card-title">Transfer Money</div>
+      <div class="form-card-subtitle">Send funds to another NexusBank account</div>
+    </div>
+
+    <div class="balance-indicator">
+      <span class="label">Available Balance</span>
+      <span class="value">${{ account.balance|floatformat:2 }}</span>
+    </div>
+
+    <form method="post" novalidate>
+      {% csrf_token %}
+
+      <div class="form-group">
+        <label class="form-label">Receiver Account Number</label>
+        <input type="text" id="id_receiver_account_number" name="receiver_account_number" class="form-control" placeholder="Enter 12-digit account number" autocomplete="off" value="{{ form.receiver_account_number.value|default:'' }}">
+        {% if form.receiver_account_number.errors %}<div class="form-error">{{ form.receiver_account_number.errors.0 }}</div>{% endif %}
+        <div class="account-verify" id="accountVerify"></div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Amount (USD)</label>
+        <input type="number" name="amount" class="form-control" placeholder="0.00" step="0.01" min="0.01" value="{{ form.amount.value|default:'' }}" style="font-size:1.5rem;font-family:var(--font-display);font-weight:700;">
+        {% if form.amount.errors %}<div class="form-error">{{ form.amount.errors.0 }}</div>{% endif %}
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Description (Optional)</label>
+        <input type="text" name="description" class="form-control" placeholder="e.g. Rent payment, shared bill…" value="{{ form.description.value|default:'' }}">
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Transaction PIN 🔒</label>
+        <input type="password" name="pin" class="form-control" placeholder="Enter your 4–6 digit PIN" inputmode="numeric" maxlength="6" autocomplete="off">
+        <div class="form-help">Transfers require PIN authorization for security</div>
+        {% if form.pin.errors %}<div class="form-error">{{ form.pin.errors.0 }}</div>{% endif %}
+      </div>
+
+      {% if form.non_field_errors %}<div class="form-error" style="margin-bottom:1rem;">{{ form.non_field_errors.0 }}</div>{% endif %}
+
+      <div style="background:rgba(245,158,11,0.06);border:1px solid rgba(245,158,11,0.2);border-radius:var(--radius-sm);padding:0.75rem 1rem;margin-bottom:1.25rem;font-size:0.82rem;color:var(--yellow);">
+        ⚠️ Transfers are instant and irreversible. Please verify the account number carefully.
+      </div>
+
+      <button type="submit" class="btn btn-primary btn-lg">
+        🔄 Send Money
+      </button>
+    </form>
+
+    <div style="margin-top:1.25rem;text-align:center;">
+      <a href="{% url 'dashboard' %}" style="color:var(--text-muted);font-size:0.85rem;text-decoration:none;">← Back to Dashboard</a>
+    </div>
+  </div>
+</div>
+{% endblock %}

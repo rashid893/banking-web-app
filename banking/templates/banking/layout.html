@@ -1,0 +1,86 @@
+{% extends "banking/base.html" %}
+{% load static %}
+
+{% block body %}
+<div class="app-layout">
+  <!-- Sidebar Overlay (mobile) -->
+  <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+  <!-- Sidebar -->
+  <nav class="sidebar" id="sidebar">
+    <div class="sidebar-logo">
+      <div class="logo-icon">🏦</div>
+      <span class="logo-text">NexusBank</span>
+    </div>
+
+    <div class="sidebar-nav">
+      <div class="nav-section-label">Main</div>
+      <a href="{% url 'dashboard' %}" class="nav-item {% block nav_dashboard %}{% endblock %}">
+        <div class="nav-icon">📊</div>
+        <span>Dashboard</span>
+      </a>
+      <a href="{% url 'account' %}" class="nav-item {% block nav_account %}{% endblock %}">
+        <div class="nav-icon">💳</div>
+        <span>My Account</span>
+      </a>
+      <a href="{% url 'transactions' %}" class="nav-item {% block nav_transactions %}{% endblock %}">
+        <div class="nav-icon">📋</div>
+        <span>Transactions</span>
+      </a>
+
+      <div class="nav-section-label" style="margin-top:0.5rem;">Actions</div>
+      <a href="{% url 'deposit' %}" class="nav-item {% block nav_deposit %}{% endblock %}">
+        <div class="nav-icon">⬇️</div>
+        <span>Deposit</span>
+      </a>
+      <a href="{% url 'withdraw' %}" class="nav-item {% block nav_withdraw %}{% endblock %}">
+        <div class="nav-icon">⬆️</div>
+        <span>Withdraw</span>
+      </a>
+      <a href="{% url 'transfer' %}" class="nav-item {% block nav_transfer %}{% endblock %}">
+        <div class="nav-icon">🔄</div>
+        <span>Transfer</span>
+      </a>
+
+      <div class="nav-section-label" style="margin-top:0.5rem;">Settings</div>
+      <a href="{% url 'profile' %}" class="nav-item {% block nav_profile %}{% endblock %}">
+        <div class="nav-icon">👤</div>
+        <span>Profile</span>
+      </a>
+      <a href="{% url 'logout' %}" class="nav-item">
+        <div class="nav-icon">🚪</div>
+        <span>Logout</span>
+      </a>
+    </div>
+
+    <div class="sidebar-footer">
+      <a href="{% url 'profile' %}" class="sidebar-user">
+        <div class="user-avatar">{{ request.user.get_initials }}</div>
+        <div class="user-info">
+          <div class="user-name">{{ request.user.get_full_name|default:request.user.username }}</div>
+          <div class="user-role">Personal Account</div>
+        </div>
+      </a>
+    </div>
+  </nav>
+
+  <!-- Main -->
+  <div class="main-content">
+    <!-- Topbar -->
+    <header class="topbar">
+      <div class="topbar-left">
+        <button class="sidebar-toggle" id="sidebarToggle">☰</button>
+        <div class="topbar-title">{% block page_title %}Dashboard{% endblock %}</div>
+      </div>
+      <div class="topbar-actions">
+        <button class="theme-toggle" id="themeToggle" title="Toggle theme">☀️</button>
+      </div>
+    </header>
+
+    <!-- Page Content -->
+    <main class="page-content">
+      {% block content %}{% endblock %}
+    </main>
+  </div>
+</div>
+{% endblock %}
